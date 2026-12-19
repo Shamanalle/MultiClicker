@@ -1,7 +1,6 @@
 package io.github.shamanalle.multiclicker.util;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.util.Mth;
 
 /** Smooth, sensitivity-quantized view steps so automated rotations match real mouse input. */
 public final class Rotations {
@@ -18,7 +17,7 @@ public final class Rotations {
         if (Math.abs(diff) <= 1.0E-4F) {
             return current;
         }
-        float delta = Mth.clamp(diff, -maxStep, maxStep);
+        float delta = Numbers.clamp(diff, -maxStep, maxStep);
         float gcd = gcdStep(mc);
         if (gcd > 0.0F) {
             if (Math.abs(diff) < gcd * 0.5F) {
@@ -38,7 +37,7 @@ public final class Rotations {
     }
 
     public static float clampPitch(float pitch) {
-        return Mth.clamp(pitch, -90.0F, 90.0F);
+        return Numbers.clamp(pitch, -90.0F, 90.0F);
     }
 
     /** Degrees per mouse pixel from vanilla's {@code MouseHandler.turnPlayer} formula. */

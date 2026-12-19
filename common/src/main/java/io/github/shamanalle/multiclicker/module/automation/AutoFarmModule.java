@@ -4,7 +4,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -23,6 +22,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import io.github.shamanalle.multiclicker.MultiClicker;
+import io.github.shamanalle.multiclicker.util.Numbers;
 import io.github.shamanalle.multiclicker.compat.Screens;
 import io.github.shamanalle.multiclicker.compat.Session;
 import io.github.shamanalle.multiclicker.compat.Slots;
@@ -404,9 +404,9 @@ public class AutoFarmModule extends Module {
     }
 
     private boolean inReachAndVisible(Minecraft mc, LocalPlayer player, Vec3 eyes, BlockPos pos, double reach) {
-        double cx = Mth.clamp(eyes.x, pos.getX(), pos.getX() + 1.0);
-        double cy = Mth.clamp(eyes.y, pos.getY(), pos.getY() + 1.0);
-        double cz = Mth.clamp(eyes.z, pos.getZ(), pos.getZ() + 1.0);
+        double cx = Numbers.clamp(eyes.x, pos.getX(), pos.getX() + 1.0);
+        double cy = Numbers.clamp(eyes.y, pos.getY(), pos.getY() + 1.0);
+        double cz = Numbers.clamp(eyes.z, pos.getZ(), pos.getZ() + 1.0);
         if (eyes.distanceToSqr(cx, cy, cz) > reach * reach) {
             return false;
         }

@@ -3,8 +3,8 @@ package io.github.shamanalle.multiclicker.setting;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
 import net.minecraft.client.resources.language.I18n;
-import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
+import io.github.shamanalle.multiclicker.util.Numbers;
 
 public class IntSetting extends Setting<Integer> {
     private final int min;
@@ -43,9 +43,9 @@ public class IntSetting extends Setting<Integer> {
 
     /** The value at a point of the slider, 0..1; on a log scale rounded to two significant digits. */
     public int valueAt(double fraction) {
-        fraction = Mth.clamp(fraction, 0.0, 1.0);
+        fraction = Numbers.clamp(fraction, 0.0, 1.0);
         if (logScale && min > 0) {
-            return Mth.clamp((int) roundSignificant(min * Math.pow((double) max / min, fraction)), min, max);
+            return Numbers.clamp((int) roundSignificant(min * Math.pow((double) max / min, fraction)), min, max);
         }
         return (int) Math.round(min + fraction * (max - min));
     }
@@ -60,7 +60,7 @@ public class IntSetting extends Setting<Integer> {
         if (next == value) {
             next = value + direction;
         }
-        return (int) Mth.clamp(next, min, max);
+        return (int) Numbers.clamp(next, min, max);
     }
 
     private static long roundSignificant(double value) {
@@ -94,7 +94,7 @@ public class IntSetting extends Setting<Integer> {
 
     @Override
     protected Integer sanitize(Integer value) {
-        return Mth.clamp(value == null ? defaultValue() : value, min, max);
+        return Numbers.clamp(value == null ? defaultValue() : value, min, max);
     }
 
     @Override

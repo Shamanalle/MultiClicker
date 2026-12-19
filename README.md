@@ -2,7 +2,7 @@
 
 <img src="docs/images/en/banner.png" width="800" alt="MultiClicker: an auto clicker and AFK helper">
 
-[![Minecraft 1.19 – 26.3](https://img.shields.io/badge/Minecraft-1.19%20%E2%80%93%2026.3-62b47a)](https://minecraft.net/)
+[![Minecraft 1.19 – 26.4.1](https://img.shields.io/badge/Minecraft-1.19%20%E2%80%93%2026.4.1-62b47a)](https://minecraft.net/)
 [![Fabric](https://img.shields.io/badge/loader-Fabric-dbd0b4)](https://fabricmc.net/)
 [![Quilt](https://img.shields.io/badge/loader-Quilt-8e4dd0)](https://quiltmc.org/)
 [![NeoForge](https://img.shields.io/badge/loader-NeoForge-e68c37)](https://neoforged.net/)
@@ -18,7 +18,7 @@
 
 </div>
 
-Auto clicker mod for Minecraft 1.19 – 26.3 (Fabric, NeoForge and Forge). Clicks the attack, use and jump keys at a rhythm you set.
+Auto clicker mod for Minecraft 1.19 – 26.4.1 (Fabric, NeoForge and Forge). Clicks the attack, use and jump keys at a rhythm you set.
 Includes modules for AFK farming, mining, crop farming and fishing: auto eat, auto fish, auto farm,
 auto tool, hotbar refill, offhand, safety stop, anti-AFK and others. Every module, clicker channel and
 profile can have its own hotkey.
@@ -27,7 +27,7 @@ profile can have its own hotkey.
 
 1. Install [Fabric Loader](https://fabricmc.net/use/), [NeoForge](https://neoforged.net/) or
    [Forge](https://files.minecraftforge.net/) for your Minecraft version. Supported: 1.19 – 1.19.4,
-   1.20 – 1.20.6, 1.21 – 1.21.11 and 26.1 – 26.3
+   1.20 – 1.20.6, 1.21 – 1.21.11 and 26.1 – 26.4.1
    (see [versions](#supported-versions)).
 2. Put the jar for your loader and version range from the
    [latest release](https://github.com/Shamanalle/MultiClicker/releases/latest) into the `mods` folder:
@@ -39,7 +39,7 @@ profile can have its own hotkey.
      `+1.19-1.20.1`), nothing else is needed. The settings button is in the mod list.
    - Forge: `MultiClicker-forge-<mod version>+1.19-1.20.1.jar` or `+1.20.2-1.21.11.jar`, nothing else is
      needed.
-   - 26.1 – 26.3 on any of the three loaders: `MultiClicker-<mod version>+26.1-26.3.jar` (on Fabric together
+   - 26.1 – 26.4.1 on any of the three loaders: `MultiClicker-<mod version>+26.1-26.4.1.jar` (on Fabric together
      with Fabric API).
 3. Join a world and press <kbd>O</kbd> to open the menu, <kbd>I</kbd> to turn the mod on or off.
 
@@ -192,7 +192,7 @@ the crosshair rests on one, a notification says once where to turn them on.
 ## Supported versions
 
 Six jars cover every version: two for Fabric (1.19 – 1.20.4 and 1.20.5 – 1.21.11), two for Forge
-(1.19 – 1.20.1 and 1.20.2 – 1.21.11), one for NeoForge (1.20.2 – 1.21.11) and one for 26.1 – 26.3 on all three
+(1.19 – 1.20.1 and 1.20.2 – 1.21.11), one for NeoForge (1.20.2 – 1.21.11) and one for 26.1 – 26.4.1 on all three
 loaders. Inside, each jar carries the build for every version of its range and starts the one made for the
 running game:
 
@@ -207,9 +207,9 @@ running game:
 | 1.21 – 1.21.1 | ✓ | ✓ | ✓ |
 | 1.21.2 | ✓ | ✓ | — (no Forge for 1.21.2) |
 | 1.21.3 – 1.21.11 | ✓ | ✓ | ✓ |
-| 26.1 – 26.3 | ✓ | ✓ | ✓ |
+| 26.1 – 26.4.1 | ✓ | ✓ | ✓ |
 
-Minecraft 1.21.9 and newer needs Fabric Loader 0.17 or newer. The Fabric jars also run on
+Minecraft 1.21.9 and newer needs Fabric Loader 0.17 or newer (0.20 or newer for 26.4+). The Fabric jars also run on
 [Quilt](https://quiltmc.org/) Loader 0.30 or newer, together with Fabric API. NeoForge for 1.20.1 is the
 NeoForged fork of Forge 47 (still with the Forge API), so it takes the Forge jar for 1.19 – 1.20.1.
 

@@ -3,6 +3,7 @@ package io.github.shamanalle.multiclicker.compat;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
 
 /** Vanilla widget calls that were renamed or added between Minecraft versions. */
 public final class Widgets {
@@ -19,6 +20,14 @@ public final class Widgets {
 
     public static int y(AbstractWidget widget) {
         return widget.y;
+    }
+
+    public static boolean visible(AbstractWidget widget) {
+        return widget.visible;
+    }
+
+    public static String text(FormattedText text) {
+        return text.getString();
     }
 
     /** The grey text shown while the box is empty. */

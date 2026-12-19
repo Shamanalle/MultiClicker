@@ -5,7 +5,6 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import com.mojang.blaze3d.platform.InputConstants;
 import org.jetbrains.annotations.Nullable;
 import io.github.shamanalle.multiclicker.MultiClicker;
@@ -17,6 +16,7 @@ import io.github.shamanalle.multiclicker.config.ConfigManager;
 import io.github.shamanalle.multiclicker.config.Preset;
 import io.github.shamanalle.multiclicker.gui.widget.FlatButton;
 import io.github.shamanalle.multiclicker.util.KeyConflicts;
+import io.github.shamanalle.multiclicker.util.Numbers;
 import io.github.shamanalle.multiclicker.util.ServerStats;
 
 import java.util.HashMap;
@@ -106,7 +106,7 @@ public class ProfilesScreen extends PanelScreen {
         updateUndoButton();
 
         int profilesTop = panelY + 48 + ((presets.length + columns - 1) / columns) * 22 + 18;
-        int buttonW = Mth.clamp(Math.max(font.width(I18n.get("multiclicker.gui.profiles.overwrite")),
+        int buttonW = Numbers.clamp(Math.max(font.width(I18n.get("multiclicker.gui.profiles.overwrite")),
                 font.width(I18n.get("multiclicker.gui.profiles.import"))) + 16, 56, 96);
         nameField = field(panelX + 10, profilesTop, inner - 2 * (buttonW + 6), Component.translatable("multiclicker.gui.profiles.name"));
         nameField.setMaxLength(32);
@@ -221,7 +221,7 @@ public class ProfilesScreen extends PanelScreen {
             pendingDelete = null;
         }
         float maxScroll = Math.max(0, profiles.size() * ROW - (listH - 4));
-        scroll = Mth.clamp(scroll, 0, maxScroll);
+        scroll = Numbers.clamp(scroll, 0, maxScroll);
         KeyConflicts.refresh(minecraft);
         Component tooltip = null;
         g.enableScissor(listX + 1, listY + 1, listX + listW - 1, listY + listH - 1);

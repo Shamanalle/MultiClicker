@@ -7,6 +7,7 @@ import net.minecraft.network.chat.Style;
 import com.mojang.blaze3d.platform.InputConstants;
 import org.jetbrains.annotations.Nullable;
 import io.github.shamanalle.multiclicker.compat.Canvas;
+import io.github.shamanalle.multiclicker.compat.Widgets;
 import io.github.shamanalle.multiclicker.gui.widget.FlatButton;
 import io.github.shamanalle.multiclicker.setting.StringSetting;
 
@@ -128,7 +129,7 @@ public class TextEditScreen extends PanelScreen {
                 if (y > panelY + panelH - 92) {
                     break;
                 }
-                Draw.text(g, font, line.getString(), panelX + 10, y, Theme.TEXT_DIM);
+                Draw.text(g, font, Widgets.text(line), panelX + 10, y, Theme.TEXT_DIM);
                 y += 10;
             }
         }

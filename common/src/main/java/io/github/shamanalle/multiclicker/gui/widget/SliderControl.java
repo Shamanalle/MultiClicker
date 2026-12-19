@@ -1,13 +1,13 @@
 package io.github.shamanalle.multiclicker.gui.widget;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.util.Mth;
 import io.github.shamanalle.multiclicker.compat.Canvas;
 import io.github.shamanalle.multiclicker.compat.Keys;
 import io.github.shamanalle.multiclicker.gui.Anim;
 import io.github.shamanalle.multiclicker.gui.Draw;
 import io.github.shamanalle.multiclicker.gui.Theme;
 import io.github.shamanalle.multiclicker.setting.IntSetting;
+import io.github.shamanalle.multiclicker.util.Numbers;
 
 /**
  * A slider with the formatted value next to it. Drag, scroll over the track or use arrow keys;
@@ -63,7 +63,7 @@ public class SliderControl extends SettingControl {
     @Override
     public void fit(Font font, int maxWidth) {
         width(font);
-        trackWidth = Mth.clamp(maxWidth - GAP - valueWidth, MIN_TRACK, MAX_TRACK);
+        trackWidth = Numbers.clamp(maxWidth - GAP - valueWidth, MIN_TRACK, MAX_TRACK);
     }
 
     @Override
@@ -86,7 +86,7 @@ public class SliderControl extends SettingControl {
         Draw.rect(g, x, trackY, trackWidth, 4, 2, Theme.mix(Theme.CONTROL, Theme.CONTROL_HOVER, hovered));
         int filled = Math.round(trackWidth * shown);
         Draw.rect(g, x, trackY, Math.max(filled, 2), 4, 2, Theme.accent());
-        int knobX = Mth.clamp(x + filled - 3, x, x + trackWidth - 6);
+        int knobX = Numbers.clamp(x + filled - 3, x, x + trackWidth - 6);
         Draw.rect(g, knobX, y + 1, 6, height - 2, 2, 0xFFFFFFFF);
         if (editing) {
             drawEditor(g, font);

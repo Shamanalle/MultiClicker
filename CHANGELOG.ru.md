@@ -2,6 +2,19 @@
 
 Все заметные изменения **MultiClicker**. Английская версия: [CHANGELOG.md](CHANGELOG.md).
 
+## [2.8.4] - 2026-12-19
+### Добавлено
+- **Поддержка Minecraft 26.4 и 26.4.1** для Fabric, NeoForge и Forge:
+  - Добавлен слой совместимости `since_26_4` для изменений 26.4: обновлённые `Screen.extractRenderState` /
+    `extractBackground` (координаты мыши и `partialTicks` из `GuiGraphicsExtractor`), флаг `repeat` в `KeyEvent`,
+    `FormattedText.getString(int)`, защищённое поле `AbstractWidget.visible`, UI-звуки через `Holder<SoundEvent>`,
+    опрос кнопок мыши через SDL3 без удалённых `MouseHandler.isLeft/Middle/RightPressed`, обновлённые Fabric
+    `HudElement` и `LevelRenderEvents.COLLECT_SUBMITS`, а также NeoForge `RegisterHudLayersEvent`.
+  - Вызовы удалённого в 26.4 `Mth.clamp` заменены на чистый Java-помощник `Numbers.clamp`, совместимый с
+    Java 17 – Java 25.
+  - Сборка 26.x переведена на Fabric Loom 1.19.7; идентичные сборки 26.4 и 26.4.1 объединены в общий вариант, а
+    мультизагрузчиковый jar расширен до диапазона 26.1 – 26.4.1.
+
 ## [2.8.3] - 2026-11-21
 ### Добавлено
 - **Подсказка настройки копания:** когда в **Кликер → Цели** всё ещё выбраны *Существа*, во вкладке

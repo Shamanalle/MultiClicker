@@ -3,7 +3,6 @@ package io.github.shamanalle.multiclicker.gui;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -23,6 +22,7 @@ import io.github.shamanalle.multiclicker.stats.SessionRecord;
 import io.github.shamanalle.multiclicker.stats.Stat;
 import io.github.shamanalle.multiclicker.stats.StatFormat;
 import io.github.shamanalle.multiclicker.stats.Statistics;
+import io.github.shamanalle.multiclicker.util.Numbers;
 import io.github.shamanalle.multiclicker.stats.StatsCsv;
 import io.github.shamanalle.multiclicker.stats.Timeline;
 
@@ -217,7 +217,7 @@ public class StatsScreen extends PanelScreen {
         boolean mouseInView = mouseX >= viewX && mouseX < viewX + viewW && mouseY >= viewY && mouseY < viewY + viewH;
         int hoverX = mouseInView ? mouseX : Integer.MIN_VALUE;
         int hoverY = mouseInView ? mouseY : Integer.MIN_VALUE;
-        scroll = Mth.clamp(scroll, 0, Math.max(0, contentHeight - viewH));
+        scroll = Numbers.clamp(scroll, 0, Math.max(0, contentHeight - viewH));
         g.enableScissor(viewX, viewY, viewX + viewW, viewY + viewH);
         int top = viewY - Math.round(scroll);
         int bottom = switch (tab) {

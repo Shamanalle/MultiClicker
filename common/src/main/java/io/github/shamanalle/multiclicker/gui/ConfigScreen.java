@@ -7,7 +7,6 @@ import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.util.Mth;
 import com.mojang.blaze3d.platform.InputConstants;
 import org.jetbrains.annotations.Nullable;
 import io.github.shamanalle.multiclicker.MultiClicker;
@@ -18,6 +17,7 @@ import io.github.shamanalle.multiclicker.compat.ModScreen;
 import io.github.shamanalle.multiclicker.compat.Screens;
 import io.github.shamanalle.multiclicker.compat.Widgets;
 import io.github.shamanalle.multiclicker.compat.Sounds;
+import io.github.shamanalle.multiclicker.util.Numbers;
 import io.github.shamanalle.multiclicker.config.Preset;
 import io.github.shamanalle.multiclicker.gui.widget.FlatButton;
 import io.github.shamanalle.multiclicker.gui.widget.SettingControl;
@@ -394,12 +394,12 @@ public class ConfigScreen extends ModScreen {
         for (Category entry : Category.values()) {
             widestLabel = Math.max(widestLabel, font.width(entry.title().getString()));
         }
-        int fullSidebar = Mth.clamp(widestLabel + 46, 96, 150);
+        int fullSidebar = Numbers.clamp(widestLabel + 46, 96, 150);
         compactSidebar = panelW - fullSidebar < 260;
         sidebarW = compactSidebar ? COMPACT_SIDEBAR : fullSidebar;
         // The overview, the categories and the two links share the height of the sidebar.
         int items = Category.values().length + 3;
-        sidebarItem = Mth.clamp((panelH - HEADER - 22) / items, 14, SIDEBAR_ITEM);
+        sidebarItem = Numbers.clamp((panelH - HEADER - 22) / items, 14, SIDEBAR_ITEM);
         viewX = panelX + sidebarW;
         viewY = panelY + HEADER;
         viewW = panelW - sidebarW;
@@ -414,7 +414,7 @@ public class ConfigScreen extends ModScreen {
         if (showVersion) {
             titleEnd += font.width("v" + mod.version()) + 5;
         }
-        searchW = Mth.clamp(filterX - 6 - titleEnd, 56, 170);
+        searchW = Numbers.clamp(filterX - 6 - titleEnd, 56, 170);
         searchX = filterX - 6 - searchW;
 
         search = new EditBox(font, searchX + 6, panelY + 11, searchW - 12, 10, Component.translatable("multiclicker.gui.search"));
@@ -696,14 +696,14 @@ public class ConfigScreen extends ModScreen {
         if (scrollTo != null) {
             for (Card card : cards) {
                 if (card.module == scrollTo) {
-                    scrollTarget = Mth.clamp(card.offset, 0, maxScroll());
+                    scrollTarget = Numbers.clamp(card.offset, 0, maxScroll());
                     flash = scrollTo;
                     flashSince = System.currentTimeMillis();
                 }
             }
             scrollTo = null;
         }
-        scrollTarget = Mth.clamp(scrollTarget, 0, maxScroll());
+        scrollTarget = Numbers.clamp(scrollTarget, 0, maxScroll());
         if (maxScroll() > 0) {
             int trackX = viewX + viewW - 5;
             int thumbH = Math.max(20, viewH * viewH / Math.max(1, contentHeight));
@@ -965,7 +965,7 @@ public class ConfigScreen extends ModScreen {
         int textW = w - 20;
         List<String> descLines = new ArrayList<>();
         font.getSplitter().splitLines(I18n.get("multiclicker.gui.mining.off_desc"), textW, Style.EMPTY)
-                .forEach(line -> descLines.add(line.getString().strip()));
+                .forEach(line -> descLines.add(Widgets.text(line).strip()));
         if (descLines.size() > 2) {
             String rest = String.join(" ", descLines.subList(1, descLines.size()));
             descLines.subList(1, descLines.size()).clear();
@@ -1037,7 +1037,7 @@ public class ConfigScreen extends ModScreen {
         card.descriptionWidth = textW;
         List<String> lines = new ArrayList<>();
         font.getSplitter().splitLines(card.module.description().getString(), textW, Style.EMPTY)
-                .forEach(line -> lines.add(line.getString().strip()));
+                .forEach(line -> lines.add(Widgets.text(line).strip()));
         if (lines.size() > 2) {
             String rest = String.join(" ", lines.subList(1, lines.size()));
             lines.subList(1, lines.size()).clear();
@@ -1409,8 +1409,8 @@ public class ConfigScreen extends ModScreen {
                 return true;
             }
             if (button == 0) {
-                double clampedX = Mth.clamp(mouseX, Widgets.x(search), Widgets.x(search) + Math.max(0, search.getWidth() - 1));
-                double clampedY = Mth.clamp(mouseY, Widgets.y(search), Widgets.y(search) + Math.max(0, search.getHeight() - 1));
+                double clampedX = Numbers.clamp(mouseX, Widgets.x(search), Widgets.x(search) + Math.max(0, search.getWidth() - 1));
+                double clampedY = Numbers.clamp(mouseY, Widgets.y(search), Widgets.y(search) + Math.max(0, search.getHeight() - 1));
                 super.clicked(clampedX, clampedY, button);
                 setFocused(search);
                 Widgets.focus(search, true);
@@ -1601,7 +1601,7 @@ public class ConfigScreen extends ModScreen {
             return true;
         }
         if (mouseX >= viewX && mouseX < viewX + viewW && mouseY >= viewY && mouseY < viewY + viewH) {
-            scrollTarget = Mth.clamp(scrollTarget - (float) scrollY * 28, 0, maxScroll());
+            scrollTarget = Numbers.clamp(scrollTarget - (float) scrollY * 28, 0, maxScroll());
             return true;
         }
         return super.scrolled(mouseX, mouseY, scrollX, scrollY);
@@ -1693,14 +1693,14 @@ public class ConfigScreen extends ModScreen {
                 }
             }
         }
-        Row row = navigation.get(Mth.clamp(index + direction, 0, navigation.size() - 1));
+        Row row = navigation.get(Numbers.clamp(index + direction, 0, navigation.size() - 1));
         focused = row.setting;
         if (row.y < viewY + 4) {
             scrollTarget -= viewY + 4 - row.y;
         } else if (row.y + ROW > viewY + viewH - 4) {
             scrollTarget += row.y + ROW - (viewY + viewH - 4);
         }
-        scrollTarget = Mth.clamp(scrollTarget, 0, maxScroll());
+        scrollTarget = Numbers.clamp(scrollTarget, 0, maxScroll());
         playClick();
     }
 
@@ -1740,7 +1740,7 @@ public class ConfigScreen extends ModScreen {
 
     private void scrollFromMouse(double mouseY) {
         float t = (float) ((mouseY - viewY) / viewH);
-        scrollTarget = scroll = Mth.clamp(t * contentHeight - viewH / 2.0F, 0, maxScroll());
+        scrollTarget = scroll = Numbers.clamp(t * contentHeight - viewH / 2.0F, 0, maxScroll());
     }
 
     private void playClick() {

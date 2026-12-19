@@ -2,7 +2,6 @@ package io.github.shamanalle.multiclicker.module.clicker;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -17,6 +16,7 @@ import io.github.shamanalle.multiclicker.compat.Stacks;
 import io.github.shamanalle.multiclicker.compat.Tools;
 import io.github.shamanalle.multiclicker.util.Input;
 import io.github.shamanalle.multiclicker.util.Inventories;
+import io.github.shamanalle.multiclicker.util.Numbers;
 
 /**
  * Deals the killing blow with a Looting weapon from the hotbar.
@@ -199,7 +199,7 @@ final class LootingSwap {
         float armor = target.getArmorValue();
         float toughness = (float) target.getAttributeValue(Attributes.ARMOR_TOUGHNESS);
         float toughnessFactor = 2.0F + toughness / 4.0F;
-        float effectiveArmor = Mth.clamp(armor - damage / toughnessFactor, armor * 0.2F, 20.0F);
+        float effectiveArmor = Numbers.clamp(armor - damage / toughnessFactor, armor * 0.2F, 20.0F);
         damage *= 1.0F - effectiveArmor / 25.0F;
 
         damage *= Math.max(0.0F, 1.0F - Lookups.resistance(target) * 0.2F);

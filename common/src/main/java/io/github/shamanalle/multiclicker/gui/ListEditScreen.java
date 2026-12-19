@@ -4,7 +4,6 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.BlockHitResult;
@@ -16,6 +15,7 @@ import io.github.shamanalle.multiclicker.compat.Entities;
 import io.github.shamanalle.multiclicker.compat.Ids;
 import io.github.shamanalle.multiclicker.gui.widget.FlatButton;
 import io.github.shamanalle.multiclicker.setting.ListSetting;
+import io.github.shamanalle.multiclicker.util.Numbers;
 
 import java.util.List;
 
@@ -146,7 +146,7 @@ public class ListEditScreen extends PanelScreen {
 
         List<String> entries = setting.get();
         float maxScroll = Math.max(0, entries.size() * ROW - (listH - 4));
-        scroll = Mth.clamp(scroll, 0, maxScroll);
+        scroll = Numbers.clamp(scroll, 0, maxScroll);
         g.enableScissor(listX + 1, listY + 1, listX + listW - 1, listY + listH - 1);
         if (entries.isEmpty()) {
             Draw.textCentered(g, font, I18n.get("multiclicker.gui.list.empty"), listX + listW / 2, listY + listH / 2 - 4,

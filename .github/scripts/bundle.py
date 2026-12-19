@@ -48,8 +48,10 @@ TIME = (2020, 1, 1, 0, 0, 0)
 ALSO_PUBLISHED = {('forge', '1.20.1'): 'neoforge'}
 # Quilt runs Fabric mods (with Fabric API or Quilted Fabric API), so the stores list the Fabric jars for it too.
 STORE_LOADERS = {'fabric': ['fabric', 'quilt']}
-# The Quilt Loader the start-up check runs the Fabric jars on, at the oldest and newest version of each.
+# The Quilt Loader the start-up check runs the Fabric jars on, at the oldest and newest version of each
+# (Quilt 0.30.1 provides Fabric Loader 0.19.3, while Fabric API for 26.4+ requires >= 0.20.0).
 QUILT_LOADER = '0.30.1'
+QUILT_MAX = '26.3'
 
 BOOT_CLASSES = {
     'fabric': ['FabricBoot', 'ModMenuBoot'],
@@ -399,7 +401,10 @@ def games():
     and its Java."""
     result = []
     for entry in json.loads(entries_json()):
-        for version in entry['versions'].split():
+        versions = entry['versions'].split()
+        quilt_versions = [v for v in versions if release_groups.version_key(v) <= release_groups.version_key(QUILT_MAX)]
+        quilt_ends = {quilt_versions[0], quilt_versions[-1]} if quilt_versions else set()
+        for version in versions:
             key = release_groups.version_key(version)
             java = 17 if key < release_groups.version_key('1.20.5') else 21 if key[0] == 1 else 25
             launch = f"{entry['loader']}:{version}"
@@ -411,7 +416,7 @@ def games():
                 launch = f"neoforge:{props['neoforge_version']}"
             result.append({'loader': entry['loader'], 'mc': version, 'file': entry['file'], 'launch': launch,
                            'java': java})
-            if 'quilt' in entry['loaders'].split() and version in (entry['versions'].split()[0], entry['versions'].split()[-1]):
+            if 'quilt' in entry['loaders'].split() and version in quilt_ends:
                 result.append({'loader': 'quilt', 'mc': version, 'file': entry['file'],
                                'launch': f'quilt:{version}:{QUILT_LOADER}', 'java': java})
     print(json.dumps(result))

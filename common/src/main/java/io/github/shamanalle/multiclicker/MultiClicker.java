@@ -3,9 +3,7 @@ package io.github.shamanalle.multiclicker;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
-import net.minecraft.sounds.SoundEvents;
 import com.mojang.blaze3d.platform.InputConstants;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
@@ -13,6 +11,7 @@ import org.slf4j.LoggerFactory;
 import io.github.shamanalle.multiclicker.compat.Keys;
 import io.github.shamanalle.multiclicker.compat.Messages;
 import io.github.shamanalle.multiclicker.compat.Screens;
+import io.github.shamanalle.multiclicker.compat.Sounds;
 import io.github.shamanalle.multiclicker.config.ConfigManager;
 import io.github.shamanalle.multiclicker.gui.ConfigScreen;
 import io.github.shamanalle.multiclicker.module.Module;
@@ -483,7 +482,7 @@ public final class MultiClicker {
                     .withStyle(value ? ChatFormatting.GREEN : ChatFormatting.RED));
         }
         if (ui.toggleSound.get() || reason != null) {
-            mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, value ? 1.3F : 0.8F));
+            mc.getSoundManager().play(Sounds.click(value ? 1.3F : 0.8F, 0.25F));
         }
     }
 

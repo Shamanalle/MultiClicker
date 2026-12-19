@@ -135,9 +135,9 @@ More in the gallery.
 | NeoForge 1.20.2 – 1.21.11 | `MultiClicker-neoforge-…+1.20.2-1.21.11` |
 | Forge 1.19 – 1.20.1, NeoForge 1.20.1 | `MultiClicker-forge-…+1.19-1.20.1` |
 | Forge 1.20.2 – 1.21.11 | `MultiClicker-forge-…+1.20.2-1.21.11` |
-| 26.1 – 26.3 on Fabric, Quilt, NeoForge or Forge | `MultiClicker-…+26.1-26.3` (on Fabric and Quilt with [Fabric API](https://modrinth.com/mod/fabric-api)) |
+| 26.1 – 26.4.1 on Fabric, Quilt, NeoForge or Forge | `MultiClicker-…+26.1-26.4.1` (on Fabric and Quilt with [Fabric API](https://modrinth.com/mod/fabric-api)) |
 
-[Mod Menu](https://modrinth.com/mod/modmenu) is optional on Fabric and Quilt. Fabric 1.21.9 and newer needs Fabric Loader 0.17 or newer; Quilt needs Quilt Loader 0.30 or newer. On Fabric 1.21.9 only the glow highlight is drawn.
+[Mod Menu](https://modrinth.com/mod/modmenu) is optional on Fabric and Quilt. Fabric 1.21.9 and newer needs Fabric Loader 0.17 or newer (0.20+ for 26.4+); Quilt needs Quilt Loader 0.30 or newer. On Fabric 1.21.9 only the glow highlight is drawn.
 
 ![FAQ](https://raw.githubusercontent.com/Shamanalle/MultiClicker/main/docs/images/en/header_faq.png)
 
@@ -248,9 +248,9 @@ workflow does that). On CurseForge the Russian part is already at the end of `cu
 | NeoForge 1.20.2 – 1.21.11 | `MultiClicker-neoforge-…+1.20.2-1.21.11` |
 | Forge 1.19 – 1.20.1, NeoForge 1.20.1 | `MultiClicker-forge-…+1.19-1.20.1` |
 | Forge 1.20.2 – 1.21.11 | `MultiClicker-forge-…+1.20.2-1.21.11` |
-| 26.1 – 26.3 на Fabric, Quilt, NeoForge или Forge | `MultiClicker-…+26.1-26.3` (на Fabric и Quilt вместе с [Fabric API](https://modrinth.com/mod/fabric-api)) |
+| 26.1 – 26.4.1 на Fabric, Quilt, NeoForge или Forge | `MultiClicker-…+26.1-26.4.1` (на Fabric и Quilt вместе с [Fabric API](https://modrinth.com/mod/fabric-api)) |
 
-[Mod Menu](https://modrinth.com/mod/modmenu) на Fabric и Quilt — по желанию. Fabric 1.21.9 и новее требует Fabric Loader 0.17 или новее; Quilt — Quilt Loader 0.30 или новее. На Fabric 1.21.9 рисуется только подсветка «свечение».
+[Mod Menu](https://modrinth.com/mod/modmenu) на Fabric и Quilt — по желанию. Fabric 1.21.9 и новее требует Fabric Loader 0.17 или новее (0.20+ для 26.4+); Quilt — Quilt Loader 0.30 или новее. На Fabric 1.21.9 рисуется только подсветка «свечение».
 
 ![Частые вопросы](https://raw.githubusercontent.com/Shamanalle/MultiClicker/main/docs/images/ru/header_faq.png)
 
@@ -279,14 +279,14 @@ Upload every jar as its own version/file and tick the Minecraft versions of its 
 jar: Fabric and Quilt for `MultiClicker-fabric-*`, NeoForge for `MultiClicker-neoforge-*`, Forge for `MultiClicker-forge-*` (Fabric 1.21.9 and newer: Fabric Loader 0.17+, mention it in the
 changelog). Each jar is for every supported version of its range (`MultiClicker-fabric-<mod version>+1.20.5-1.21.11.jar`
 covers 1.20.5 to 1.21.11); see `versions/bundles.txt`. Two jars go up more than once: `MultiClicker-<mod
-version>+26.1-26.3.jar` once per loader (Fabric with Quilt, NeoForge, Forge), and the Forge jar for 1.19 – 1.20.1 also as
+version>+26.1-26.4.1.jar` once per loader (Fabric with Quilt, NeoForge, Forge), and the Forge jar for 1.19 – 1.20.1 also as
 NeoForge 1.20.1. Modrinth refuses a file it already has, so the workflow adds a one-line marker file to each
 of these copies.
 
 **Version name:** `MultiClicker <mod version> for <versions> (<loader>)`, for example `MultiClicker 2.8.0 for 1.20.5–1.21.11 (Fabric)`
-or `MultiClicker 2.8.0 for 26.1–26.3 (Forge)`.
+or `MultiClicker 2.8.0 for 26.1–26.4.1 (Forge)`.
 
-**Version number:** `<mod version>+<Minecraft versions>-<loader>`, for example `2.8.0+1.20.5-1.21.11-fabric` or `2.8.0+26.1-26.3-forge`.
+**Version number:** `<mod version>+<Minecraft versions>-<loader>`, for example `2.8.0+1.20.5-1.21.11-fabric` or `2.8.0+26.1-26.4.1-forge`.
 
 **Release channel:** Release.
 
@@ -316,7 +316,7 @@ Full history: https://github.com/Shamanalle/MultiClicker/blob/main/CHANGELOG.md
    Russian. A site whose token is missing is skipped.
 6. If uploads fail (Modrinth allows only so many versions a day), run *Actions → Upload to stores → Run
    workflow* with the tag. It skips the files a site already has, so nothing is uploaded twice; *only*
-   limits it to some jars (`forge:1.19-1.20.1 neoforge:26.1-26.3`) and *stores* to one site. CurseForge uploads
+   limits it to some jars (`forge:1.19-1.20.1 neoforge:26.1-26.4.1`) and *stores* to one site. CurseForge uploads
    made before this workflow existed are not known to it: pick *modrinth* for those.
 7. After the texts or the screenshots change, run *Actions → Modrinth page → Run workflow*: it sends the
    summary and sections 2 and 3 to Modrinth and replaces its gallery. On CurseForge paste

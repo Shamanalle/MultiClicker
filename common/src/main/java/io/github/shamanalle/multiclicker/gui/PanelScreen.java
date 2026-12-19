@@ -4,13 +4,13 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 import io.github.shamanalle.multiclicker.compat.Canvas;
 import io.github.shamanalle.multiclicker.compat.ModScreen;
 import io.github.shamanalle.multiclicker.compat.Screens;
 import io.github.shamanalle.multiclicker.compat.Widgets;
 import io.github.shamanalle.multiclicker.gui.widget.FlatButton;
+import io.github.shamanalle.multiclicker.util.Numbers;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -110,11 +110,11 @@ public abstract class PanelScreen extends ModScreen {
             int by = Widgets.y(box) - 4;
             int bw = box.getWidth() + 12;
             int bh = 17;
-            if (box.visible && mouseX >= bx && mouseX < bx + bw && mouseY >= by && mouseY < by + bh) {
+            if (Widgets.visible(box) && mouseX >= bx && mouseX < bx + bw && mouseY >= by && mouseY < by + bh) {
                 if (button == 0) {
                     clearFieldFocus(box);
-                    double clampedX = Mth.clamp(mouseX, Widgets.x(box), Widgets.x(box) + Math.max(0, box.getWidth() - 1));
-                    double clampedY = Mth.clamp(mouseY, Widgets.y(box), Widgets.y(box) + Math.max(0, box.getHeight() - 1));
+                    double clampedX = Numbers.clamp(mouseX, Widgets.x(box), Widgets.x(box) + Math.max(0, box.getWidth() - 1));
+                    double clampedY = Numbers.clamp(mouseY, Widgets.y(box), Widgets.y(box) + Math.max(0, box.getHeight() - 1));
                     boolean handled = super.clicked(clampedX, clampedY, button);
                     if (handled) {
                         setFocused(box);

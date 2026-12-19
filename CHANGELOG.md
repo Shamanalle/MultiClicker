@@ -2,6 +2,19 @@
 
 All notable changes to **MultiClicker** will be documented in this file. In Russian: [CHANGELOG.ru.md](CHANGELOG.ru.md).
 
+## [2.8.4] - 2026-12-19
+### Added
+- **Minecraft 26.4 and 26.4.1 support** across Fabric, NeoForge and Forge:
+  - Added the `since_26_4` compatibility layer for Minecraft 26.4's `Screen.extractRenderState` / `extractBackground`
+    (reading mouse coordinates and partial ticks from `GuiGraphicsExtractor`), `KeyEvent` repeat flag,
+    `FormattedText.getString(int)`, protected `AbstractWidget.visible`, `Holder<SoundEvent>` UI sounds, SDL3
+    mouse button polling without `MouseHandler.isLeft/Middle/RightPressed`, Fabric `HudElement` and
+    `LevelRenderEvents.COLLECT_SUBMITS`, and NeoForge `RegisterHudLayersEvent`.
+  - Replaced vanilla `Mth.clamp` calls (removed in 26.4) with a pure-Java `Numbers.clamp` helper compatible
+    with Java 17 through Java 25.
+  - Updated the 26.x Gradle build to Fabric Loom 1.19.7, shared identical 26.4 – 26.4.1 builds into one variant,
+    and expanded the 26.x multi-loader bundle to 26.1 – 26.4.1.
+
 ## [2.8.3] - 2026-11-21
 ### Added
 - **Mining setup prompt:** when **Clicker → Targets** is still set to *Entities*, the **Mining** tab now

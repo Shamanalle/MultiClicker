@@ -21,7 +21,7 @@ on:
         description: 'Release tag, for example v2.5.0'
         required: true
       only:
-        description: 'Only these uploads, as loader:versions separated by spaces (for example "forge:1.19-1.20.1 neoforge:26.1-26.3"); empty for all'
+        description: 'Only these uploads, as loader:versions separated by spaces (for example "forge:1.19-1.20.1 neoforge:26.1-26.4.1"); empty for all'
         required: false
         default: ''
       stores:
