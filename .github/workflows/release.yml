@@ -72,7 +72,15 @@ jobs:
         run: |
           chmod +x gradlew
           gradle_cmd=${{ startsWith(matrix.mc, '26.') && 'gradle' || './gradlew' }}
-          $gradle_cmd build --no-daemon -Pminecraft_version=${{ matrix.mc }}
+          for attempt in 1 2 3; do
+            $gradle_cmd build --no-daemon -Pminecraft_version=${{ matrix.mc }} 2>&1 | tee build.log
+            [ "${PIPESTATUS[0]}" -eq 0 ] && exit 0
+            # Only network trouble (Mojang's or a Maven repository's servers, e.g. 429) is worth another try.
+            grep -qE "DownloadException|Could not (GET|HEAD|resolve)|status code (429|5[0-9][0-9])|Connection reset|timed out" build.log || exit 1
+            echo "::warning::Gradle build download failed on attempt $attempt"
+            sleep $((30 * attempt + RANDOM % 30))
+          done
+          exit 1
 
       # NeoForge for 1.20.1 is a Forge 47 fork, so its jar runs on Forge 1.20.1 too. It is also published
       # under the Forge name, so Forge players find a file named for their loader.

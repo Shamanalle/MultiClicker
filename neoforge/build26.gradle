@@ -10,6 +10,10 @@ neoForge {
     runs {
         client {
             client()
+            // Minecraft 26.4 skips CPU Vulkan devices (Mesa llvmpipe) unless allowed; headless CI needs it.
+            if (System.getenv('CI') || System.getProperty('renderpearl.vulkan.allowcpudevice') != null) {
+                systemProperty 'renderpearl.vulkan.allowcpudevice', 'true'
+            }
         }
     }
 

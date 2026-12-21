@@ -210,7 +210,18 @@ jobs:
             # The jar (ForgeGradle builds it with jar for 26.1 and newer, Loom with remapJar), then the game and
             # the Forge of versions/<mc>.properties, installed without starting.
             task=${{ startsWith(matrix.mc, '26.') && 'jar' || 'remapJar' }}
-            $gradle_cmd :forge:$task --no-daemon --stacktrace -Pminecraft_version=${{ matrix.mc }}
+            built=false
+            for attempt in 1 2 3; do
+              $gradle_cmd :forge:$task --no-daemon --stacktrace -Pminecraft_version=${{ matrix.mc }} 2>&1 | tee prepare.log
+              if [ "${PIPESTATUS[0]}" -eq 0 ]; then
+                built=true
+                break
+              fi
+              grep -qE "DownloadException|Could not (GET|HEAD|resolve)|status code (429|5[0-9][0-9])|Connection reset|timed out" prepare.log || exit 1
+              echo "::warning::Forge build download failed on attempt $attempt"
+              sleep $((30 * attempt + RANDOM % 30))
+            done
+            [ "$built" = true ] || exit 1
             mkdir -p forge-game/mods
             cp forge/build/libs/MultiClicker-forge-*+*.jar forge-game/mods/
             forge=$(sed -n 's/^forge_version *= *//p' versions/${{ matrix.mc }}.properties)
@@ -231,9 +242,9 @@ jobs:
             $gradle_cmd :${{ matrix.loader }}:$task --no-daemon --stacktrace -Pminecraft_version=${{ matrix.mc }} 2>&1 | tee prepare.log
             [ "${PIPESTATUS[0]}" -eq 0 ] && exit 0
             # Only network trouble (Mojang's or a Maven repository's servers) is worth another try.
-            grep -qE "DownloadException|Could not (GET|HEAD|resolve)|status code 5[0-9][0-9]|Connection reset|timed out" prepare.log || exit 1
+            grep -qE "DownloadException|Could not (GET|HEAD|resolve)|status code (429|5[0-9][0-9])|Connection reset|timed out" prepare.log || exit 1
             echo "::warning::Download failed on attempt $attempt"
-            sleep 60
+            sleep $((30 * attempt + RANDOM % 30))
           done
           exit 1
 
@@ -246,10 +257,11 @@ jobs:
             case "${{ matrix.mc }}" in 1.19|1.19.1|1.19.3) java=$JAVA_HOME_17_X64/bin/java ;; esac
             # Forge's early loading window sometimes times out waiting for the virtual display's GL context and
             # hangs the start; the game window alone is enough.
+            # Minecraft 26.4+ skips CPU Vulkan devices (Mesa llvmpipe) unless renderpearl.vulkan.allowcpudevice is set.
             mkdir -p forge-game/config && echo "earlyWindowControl = false" > forge-game/config/fml.toml
             # Forge 49.0 (Minecraft 1.20.3) looks for the libraries in the game folder unless told where they are.
             xvfb-run -a -s "-screen 0 1280x720x24" timeout 300 portablemc --work-dir forge-game start "$FORGE_ID" --jvm "$java" \
-              --jvm-args "-Xmx2G -DlibraryDirectory=$HOME/.minecraft/libraries" | tee smoke.log || true
+              --jvm-args "-Xmx2G -DlibraryDirectory=$HOME/.minecraft/libraries -Drenderpearl.vulkan.allowcpudevice=true" | tee smoke.log || true
             # The console leaves out some loggers on older Forge (the mod's own on Forge 46, Minecraft 1.20);
             # the game's log file has them all.
             cat forge-game/logs/latest.log >> smoke.log || true

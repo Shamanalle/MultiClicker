@@ -73,7 +73,15 @@ jobs:
         run: |
           chmod +x gradlew
           gradle_cmd=${{ startsWith(matrix.mc, '26.') && 'gradle' || './gradlew' }}
-          $gradle_cmd build --no-daemon -Pminecraft_version=${{ matrix.mc }}
+          for attempt in 1 2 3; do
+            $gradle_cmd build --no-daemon -Pminecraft_version=${{ matrix.mc }} 2>&1 | tee build.log
+            [ "${PIPESTATUS[0]}" -eq 0 ] && exit 0
+            # Only network trouble (Mojang's or a Maven repository's servers, e.g. 429) is worth another try.
+            grep -qE "DownloadException|Could not (GET|HEAD|resolve)|status code (429|5[0-9][0-9])|Connection reset|timed out" build.log || exit 1
+            echo "::warning::Gradle build download failed on attempt $attempt"
+            sleep $((30 * attempt + RANDOM % 30))
+          done
+          exit 1
 
       # The Fabric jar and the NeoForge (1.20.1 and newer) and Forge jars. A jar shared by a group
       # of versions (versions/shared-jars.txt) is named for the group: +<oldest>-<newest>.jar.
@@ -200,9 +208,10 @@ jobs:
         run: |
           # The early loading window of Forge and NeoForge sometimes times out waiting for the virtual display's GL
           # context and hangs the start; the game window alone is enough.
+          # Minecraft 26.4+ skips CPU Vulkan devices (Mesa llvmpipe) unless renderpearl.vulkan.allowcpudevice is set.
           mkdir -p game/config && echo "earlyWindowControl = false" > game/config/fml.toml
           xvfb-run -a -s "-screen 0 1280x720x24" timeout 300 portablemc --work-dir game start "${{ matrix.launch }}" \
-            --jvm "$JAVA_HOME/bin/java" --jvm-args "-Xmx2G -DlibraryDirectory=$HOME/.minecraft/libraries" > console.log 2>&1 &
+            --jvm "$JAVA_HOME/bin/java" --jvm-args "-Xmx2G -DlibraryDirectory=$HOME/.minecraft/libraries -Drenderpearl.vulkan.allowcpudevice=true" > console.log 2>&1 &
           game=$!
           # The console leaves out some loggers on Forge and NeoForge; the game's log file has them all.
           logs() { cat console.log game/logs/latest.log 2>/dev/null; }
