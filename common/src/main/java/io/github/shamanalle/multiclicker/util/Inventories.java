@@ -15,6 +15,8 @@ public final class Inventories {
     public static final int HOTBAR_SIZE = 9;
     public static final int MAIN_SIZE = Inventory.INVENTORY_SIZE;
     private static final int OFFHAND_BUTTON = Inventory.SLOT_OFFHAND;
+    /** The offhand's slot id in the player menu (the same in every version). */
+    private static final int OFFHAND_MENU_SLOT = 45;
 
     private Inventories() {
     }
@@ -102,10 +104,19 @@ public final class Inventories {
      * like a player would; the rest goes back where it came from.
      */
     public static void mergeInto(Minecraft mc, int fromIndex, int toIndex) {
-        Containers.pickup(mc, toMenuSlot(fromIndex));
-        Containers.pickup(mc, toMenuSlot(toIndex));
+        mergeMenuSlots(mc, toMenuSlot(fromIndex), toMenuSlot(toIndex));
+    }
+
+    /** Like {@link #mergeInto}, onto the stack in the offhand. */
+    public static void mergeIntoOffhand(Minecraft mc, int fromIndex) {
+        mergeMenuSlots(mc, toMenuSlot(fromIndex), OFFHAND_MENU_SLOT);
+    }
+
+    private static void mergeMenuSlots(Minecraft mc, int fromMenuSlot, int toMenuSlot) {
+        Containers.pickup(mc, fromMenuSlot);
+        Containers.pickup(mc, toMenuSlot);
         if (!mc.player.inventoryMenu.getCarried().isEmpty()) {
-            Containers.pickup(mc, toMenuSlot(fromIndex));
+            Containers.pickup(mc, fromMenuSlot);
         }
     }
 

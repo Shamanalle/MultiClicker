@@ -119,10 +119,10 @@ the crosshair rests on one, a notification says once where to turn them on.
   around you (or only under the crosshair, within line of sight, or inside your field of view), cuts the
   second block of tall sugar cane, bamboo and kelp, and replants crops from the offhand, the hotbar or the
   inventory. While nothing is ripe it can use bone meal on the growing crops.
-- **Hotbar refill.** When the last item of a hotbar stack is used up, or a tool breaks, the same item
-  comes in from the inventory; a stack can also be topped up before it runs out. The tool or weapon in
-  your hand (and a fishing rod in the offhand) is swapped for a spare before it breaks, so a tool with
-  Mending is kept.
+- **Hotbar refill.** When the last item of a hotbar stack (or of the offhand stack) is used up, or a
+  tool breaks, the same item comes in from the inventory; a stack can also be topped up before it runs
+  out. The tool or weapon in your hand (and a fishing rod in the offhand) is swapped for a spare before
+  it breaks, so a tool with Mending is kept.
 - **Inventory cleaner.** Throws out the items from your junk list, one stack at a time. It never
   touches the hotbar unless you allow it.
 

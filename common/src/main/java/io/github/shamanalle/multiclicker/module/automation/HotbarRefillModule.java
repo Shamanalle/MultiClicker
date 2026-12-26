@@ -23,7 +23,8 @@ import java.util.Arrays;
  * Keeps the hotbar stocked from the rest of the inventory:
  * <ul>
  *   <li>a stack that was used up (the last block placed, the last piece of food eaten, a tool
- *   that broke) is replaced by the same item, so a stack thrown away on purpose is not;</li>
+ *   that broke) is replaced by the same item, so a stack thrown away on purpose is not. This covers
+ *   the offhand as well as the hotbar, since the offhand is used before the main hand for some actions;</li>
  *   <li>optionally a stack running low is topped up before it runs out;</li>
  *   <li>the tool or weapon in hand is swapped for a spare before it breaks, so a tool with
  *   Mending is kept.</li>
@@ -44,6 +45,9 @@ public class HotbarRefillModule extends Module {
     /** The hotbar as it was last tick, to tell a stack that was used up from one that was moved. */
     private final ItemStack[] last = new ItemStack[Inventories.HOTBAR_SIZE];
     private final boolean[] reachedOne = new boolean[Inventories.HOTBAR_SIZE];
+    /** The offhand as it was last tick, tracked the same way as a hotbar slot. */
+    private ItemStack lastOffhand = ItemStack.EMPTY;
+    private boolean offhandReachedOne;
     private int cooldown;
     private int refills;
 
@@ -57,6 +61,7 @@ public class HotbarRefillModule extends Module {
         refills = 0;
         cooldown = 0;
         Arrays.fill(reachedOne, false);
+        offhandReachedOne = false;
         if (mc.player != null) {
             remember(mc.player);
         }
@@ -97,7 +102,9 @@ public class HotbarRefillModule extends Module {
         if (!Inventories.requestMainInventoryClick(mc)) {
             return;
         }
-        if (pending.toOffhand) {
+        if (pending.toOffhand && pending.merge) {
+            Inventories.mergeIntoOffhand(mc, pending.sourceSlot);
+        } else if (pending.toOffhand) {
             Inventories.swapWithOffhand(mc, pending.sourceSlot);
         } else if (pending.merge) {
             Inventories.mergeInto(mc, pending.sourceSlot, pending.targetSlot);
@@ -125,6 +132,11 @@ public class HotbarRefillModule extends Module {
                 reachedOne[slot] = now.getCount() <= 1;
             }
         }
+        ItemStack offhand = player.getOffhandItem();
+        if (!offhand.isEmpty() && Stacks.sameItem(lastOffhand, offhand) && offhand.getCount() != lastOffhand.getCount()) {
+            lastOffhand = offhand.copy();
+            offhandReachedOne = offhand.getCount() <= 1;
+        }
     }
 
     private void remember(LocalPlayer player) {
@@ -139,6 +151,9 @@ public class HotbarRefillModule extends Module {
             last[slot] = now.copy();
             reachedOne[slot] = !now.isEmpty() && now.getCount() == 1;
         }
+        ItemStack offhand = player.getOffhandItem();
+        lastOffhand = offhand.copy();
+        offhandReachedOne = !offhand.isEmpty() && offhand.getCount() == 1;
     }
 
     /** Whether this module is active and has a spare tool ready in the main inventory. */
@@ -191,32 +206,54 @@ public class HotbarRefillModule extends Module {
                 continue;
             }
             ItemStack before = last[slot];
-            ItemStack now = inventory.getItem(slot);
             if (before.isEmpty() || mod.inventoryCleaner().throwsAwayFromHotbar(before)) {
                 // The inventory cleaner would throw the refill away again.
                 continue;
             }
-            if (now.isEmpty()) {
-                // The last item was used, or a tool broke. A whole stack that disappeared was moved or thrown.
-                boolean usedUp = before.isDamageableItem() || before.getCount() == 1 || reachedOne[slot];
-                int minTool = replaceTools.get() ? toolDurability.get() : 1;
-                int source = !usedUp ? -1 : before.isDamageableItem()
-                        ? findSpareTool(inventory, before, minTool) : findSame(inventory, before);
-                if (source != -1) {
-                    return new PendingRefill(source, slot, false, false);
-                }
-            } else if (refillAt.get() > 0 && now.isStackable() && now.getCount() <= refillAt.get()
-                    && now.getCount() < before.getCount() && Stacks.sameItem(now, before)) {
-                int source = findSame(inventory, now);
-                if (source != -1) {
-                    if (mod.clicker().safeInventory.get()) {
-                        if (inventory.getItem(source).getCount() <= now.getCount()) {
-                            continue;
-                        }
-                        return new PendingRefill(source, slot, false, false);
+            PendingRefill refill = refillFor(inventory, before, inventory.getItem(slot), reachedOne[slot], slot, false);
+            if (refill != null) {
+                return refill;
+            }
+        }
+        // The offhand is not in the hotbar, but it is stocked the same way (it is where an item that has
+        // to be used before the main hand, such as seeds or a fungus planted before bone meal, is kept).
+        // The inventory cleaner only reaches the main inventory, so it cannot throw an offhand refill away.
+        return refillFor(inventory, lastOffhand, player.getOffhandItem(), offhandReachedOne, -1, true);
+    }
+
+    /**
+     * What to move in for one tracked slot (a hotbar slot, or the offhand), or {@code null} if nothing is due.
+     *
+     * @param before the stack in the slot last tick
+     * @param now the stack in the slot now
+     * @param targetSlot the hotbar slot, unused for the offhand
+     */
+    private PendingRefill refillFor(Inventory inventory, ItemStack before, ItemStack now, boolean wasOne,
+                                    int targetSlot, boolean offhand) {
+        MultiClicker mod = MultiClicker.get();
+        if (before.isEmpty()) {
+            return null;
+        }
+        if (now.isEmpty()) {
+            // The last item was used, or a tool broke. A whole stack that disappeared was moved or thrown.
+            boolean usedUp = before.isDamageableItem() || before.getCount() == 1 || wasOne;
+            int minTool = replaceTools.get() ? toolDurability.get() : 1;
+            int source = !usedUp ? -1 : before.isDamageableItem()
+                    ? findSpareTool(inventory, before, minTool) : findSame(inventory, before);
+            if (source != -1) {
+                return new PendingRefill(source, targetSlot, false, offhand);
+            }
+        } else if (refillAt.get() > 0 && now.isStackable() && now.getCount() <= refillAt.get()
+                && now.getCount() < before.getCount() && Stacks.sameItem(now, before)) {
+            int source = findSame(inventory, now);
+            if (source != -1) {
+                if (mod.clicker().safeInventory.get()) {
+                    if (inventory.getItem(source).getCount() <= now.getCount()) {
+                        return null;
                     }
-                    return new PendingRefill(source, slot, true, false);
+                    return new PendingRefill(source, targetSlot, false, offhand);
                 }
+                return new PendingRefill(source, targetSlot, true, offhand);
             }
         }
         return null;
