@@ -45,9 +45,12 @@ public class HotbarRefillModule extends Module {
     /** The hotbar as it was last tick, to tell a stack that was used up from one that was moved. */
     private final ItemStack[] last = new ItemStack[Inventories.HOTBAR_SIZE];
     private final boolean[] reachedOne = new boolean[Inventories.HOTBAR_SIZE];
+    /** Whether the stack in the slot last changed by shrinking, so it was used and not just moved or topped up. */
+    private final boolean[] shrank = new boolean[Inventories.HOTBAR_SIZE];
     /** The offhand as it was last tick, tracked the same way as a hotbar slot. */
     private ItemStack lastOffhand = ItemStack.EMPTY;
     private boolean offhandReachedOne;
+    private boolean offhandShrank;
     private int cooldown;
     private int refills;
 
@@ -61,7 +64,9 @@ public class HotbarRefillModule extends Module {
         refills = 0;
         cooldown = 0;
         Arrays.fill(reachedOne, false);
+        Arrays.fill(shrank, false);
         offhandReachedOne = false;
+        offhandShrank = false;
         if (mc.player != null) {
             remember(mc.player);
         }
@@ -123,17 +128,20 @@ public class HotbarRefillModule extends Module {
             if (mod != null && mod.isSlotBorrowed(slot)) {
                 last[slot] = ItemStack.EMPTY;
                 reachedOne[slot] = false;
+                shrank[slot] = false;
                 continue;
             }
             ItemStack now = player.getInventory().getItem(slot);
             ItemStack prev = last[slot];
             if (!now.isEmpty() && Stacks.sameItem(prev, now) && now.getCount() != prev.getCount()) {
+                shrank[slot] = now.getCount() < prev.getCount();
                 last[slot] = now.copy();
                 reachedOne[slot] = now.getCount() <= 1;
             }
         }
         ItemStack offhand = player.getOffhandItem();
         if (!offhand.isEmpty() && Stacks.sameItem(lastOffhand, offhand) && offhand.getCount() != lastOffhand.getCount()) {
+            offhandShrank = offhand.getCount() < lastOffhand.getCount();
             lastOffhand = offhand.copy();
             offhandReachedOne = offhand.getCount() <= 1;
         }
@@ -145,15 +153,18 @@ public class HotbarRefillModule extends Module {
             if (mod != null && mod.isSlotBorrowed(slot)) {
                 last[slot] = ItemStack.EMPTY;
                 reachedOne[slot] = false;
+                shrank[slot] = false;
                 continue;
             }
             ItemStack now = player.getInventory().getItem(slot);
             last[slot] = now.copy();
             reachedOne[slot] = !now.isEmpty() && now.getCount() == 1;
+            shrank[slot] = false;
         }
         ItemStack offhand = player.getOffhandItem();
         lastOffhand = offhand.copy();
         offhandReachedOne = !offhand.isEmpty() && offhand.getCount() == 1;
+        offhandShrank = false;
     }
 
     /** Whether this module is active and has a spare tool ready in the main inventory. */
@@ -210,7 +221,7 @@ public class HotbarRefillModule extends Module {
                 // The inventory cleaner would throw the refill away again.
                 continue;
             }
-            PendingRefill refill = refillFor(inventory, before, inventory.getItem(slot), reachedOne[slot], slot, false);
+            PendingRefill refill = refillFor(inventory, before, inventory.getItem(slot), reachedOne[slot], shrank[slot], slot, false);
             if (refill != null) {
                 return refill;
             }
@@ -218,7 +229,7 @@ public class HotbarRefillModule extends Module {
         // The offhand is not in the hotbar, but it is stocked the same way (it is where an item that has
         // to be used before the main hand, such as seeds or a fungus planted before bone meal, is kept).
         // The inventory cleaner only reaches the main inventory, so it cannot throw an offhand refill away.
-        return refillFor(inventory, lastOffhand, player.getOffhandItem(), offhandReachedOne, -1, true);
+        return refillFor(inventory, lastOffhand, player.getOffhandItem(), offhandReachedOne, offhandShrank, -1, true);
     }
 
     /**
@@ -226,10 +237,12 @@ public class HotbarRefillModule extends Module {
      *
      * @param before the stack in the slot last tick
      * @param now the stack in the slot now
+     * @param wasOne whether the stack was down to one item
+     * @param shrank whether the stack last changed by shrinking (it was used), which is what a top-up waits for
      * @param targetSlot the hotbar slot, unused for the offhand
      */
     private PendingRefill refillFor(Inventory inventory, ItemStack before, ItemStack now, boolean wasOne,
-                                    int targetSlot, boolean offhand) {
+                                    boolean shrank, int targetSlot, boolean offhand) {
         MultiClicker mod = MultiClicker.get();
         if (before.isEmpty()) {
             return null;
@@ -244,7 +257,7 @@ public class HotbarRefillModule extends Module {
                 return new PendingRefill(source, targetSlot, false, offhand);
             }
         } else if (refillAt.get() > 0 && now.isStackable() && now.getCount() <= refillAt.get()
-                && now.getCount() < before.getCount() && Stacks.sameItem(now, before)) {
+                && shrank && Stacks.sameItem(now, before)) {
             int source = findSame(inventory, now);
             if (source != -1) {
                 if (mod.clicker().safeInventory.get()) {
