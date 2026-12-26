@@ -668,6 +668,25 @@ public class MultiClickerGameTest implements FabricClientGameTest {
                 && mc.player.getMainHandItem().getDamageValue() == 0);
         check(context.computeOnClient(mc -> mc.player.getInventory().getItem(25).getDamageValue() > 0),
                 "the worn pickaxe was not kept in the inventory");
+
+        // The offhand is stocked like a hotbar slot: the last item used up is replaced from the inventory.
+        give(server, 26, new ItemStack(Items.WARPED_FUNGUS, 64));
+        server.runOnServer(s -> player(s).setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.WARPED_FUNGUS, 1)));
+        context.waitTicks(5);
+        server.runOnServer(s -> player(s).setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY));
+        waitUntil(context, "the offhand to be refilled", 20, mc -> mc.player.getOffhandItem().is(Items.WARPED_FUNGUS)
+                && mc.player.getOffhandItem().getCount() == 64);
+        check(context.computeOnClient(mc -> mc.player.getInventory().getItem(26).isEmpty()),
+                "the offhand refill came from the wrong slot");
+
+        // A stack running low in the offhand is topped up when "top up at" is set.
+        give(server, 27, new ItemStack(Items.WARPED_FUNGUS, 64));
+        context.runOnClient(mc -> MultiClicker.get().hotbarRefill().refillAt.set(8));
+        server.runOnServer(s -> player(s).setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.WARPED_FUNGUS, 10)));
+        context.waitTicks(5);
+        server.runOnServer(s -> player(s).setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.WARPED_FUNGUS, 5)));
+        waitUntil(context, "the offhand to be topped up", 20, mc -> mc.player.getOffhandItem().getCount() > 5);
+        context.runOnClient(mc -> MultiClicker.get().hotbarRefill().refillAt.set(0));
     }
 
     private void autoFarm(ClientGameTestContext context, TestServerContext server) {

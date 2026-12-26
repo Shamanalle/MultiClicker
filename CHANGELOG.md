@@ -2,6 +2,18 @@
 
 All notable changes to **MultiClicker** will be documented in this file. In Russian: [CHANGELOG.ru.md](CHANGELOG.ru.md).
 
+## [Unreleased]
+### Added
+- **Hotbar refill now covers the offhand.** A stack in the offhand that is used up (or runs down to **Top up at**)
+  is replaced from the inventory, the same as a hotbar stack. Useful where the offhand item has to be used
+  first, such as planting a fungus from the offhand before bone meal in the main hand. No new setting:
+  it follows **Refill stacks** and **Top up at**.
+
+### Fixed
+- **Hotbar refill: "Top up at" never fired.** The module overwrote its memory of a stack every tick before it asked
+  whether the stack had shrunk, so a stack that was running down was only ever replaced once it was empty.
+  It now remembers that the stack was used, and tops it up when it reaches the set count.
+
 ## [2.8.4] - 2026-12-19
 ### Added
 - **Minecraft 26.4 and 26.4.1 support** across Fabric, NeoForge and Forge:
