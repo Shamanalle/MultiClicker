@@ -105,6 +105,9 @@ public final class MultiClicker {
     private final Statistics stats;
     private final String version;
     private boolean active;
+    /** The player's own "pause on lost focus" option, restored when the mod stops. */
+    @Nullable
+    private Boolean savedPauseOnLostFocus;
     private int saveCountdown = -1;
     /** The connection the server profile was last chosen for, to notice joining another world. */
     @Nullable
@@ -291,6 +294,7 @@ public final class MultiClicker {
             setActive(false, null);
         }
         if (active) {
+            applyBackground(mc);
             stats.tick(mc);
             for (Module module : tickOrder) {
                 if (!active) {
@@ -458,7 +462,10 @@ public final class MultiClicker {
         }
         active = value;
         if (value) {
+            applyBackground(mc);
             stats.start(mc);
+        } else {
+            restorePauseOnLostFocus(mc);
         }
         forEachEnabled(mc, value);
         SessionRecord session = value ? null : stats.stop();
@@ -504,9 +511,30 @@ public final class MultiClicker {
         }
     }
 
+    /** Follows the "work in background" switch while the mod is active, even if Clicker itself is off. */
+    private void applyBackground(Minecraft mc) {
+        if (!active || !clicker.background.get()) {
+            restorePauseOnLostFocus(mc);
+            return;
+        }
+        if (savedPauseOnLostFocus == null) {
+            // Vanilla opens the pause menu when the window loses focus, which would stop every AFK task.
+            savedPauseOnLostFocus = mc.options.pauseOnLostFocus;
+        }
+        // Re-applied every tick so F3+P or another mod cannot flip it back while running.
+        mc.options.pauseOnLostFocus = false;
+    }
+
+    private void restorePauseOnLostFocus(Minecraft mc) {
+        if (savedPauseOnLostFocus != null) {
+            mc.options.pauseOnLostFocus = savedPauseOnLostFocus;
+            savedPauseOnLostFocus = null;
+        }
+    }
+
     /** Called when the game closes: never leave the player's vanilla options modified. */
     public void onClientStopping(Minecraft mc) {
-        clicker.restorePauseOnLostFocus(mc);
+        restorePauseOnLostFocus(mc);
         stats.stop();
         saveConfig();
     }

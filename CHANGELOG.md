@@ -2,6 +2,10 @@
 
 All notable changes to **MultiClicker** will be documented in this file. In Russian: [CHANGELOG.ru.md](CHANGELOG.ru.md).
 
+## [2.8.5] - 2026-12-31
+### Fixed
+- **Work in background** now applies whenever MultiClicker is active — even when the **Clicker** module itself is turned off (for example, while running **Auto farm** or **Auto fish**) — and re-applies `pauseOnLostFocus = false` every tick so `F3+P` or other mods cannot re-enable pause on focus loss during AFK sessions. The player's original option is still restored when MultiClicker stops or closes.
+
 ## [2.8.4] - 2026-12-19
 ### Added
 - **Minecraft 26.4 and 26.4.1 support** across Fabric, NeoForge and Forge:

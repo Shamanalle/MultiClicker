@@ -62,8 +62,6 @@ public class ClickerModule extends Module {
     private int skippedPlayerTicks;
     /** Ticks the crosshair has stayed on a block while Clicker targets only entities. */
     private int skippedBlockTicks;
-    /** The player's own "pause on lost focus" option, restored when the clicker stops. */
-    private Boolean savedPauseOnLostFocus;
     private final LootingSwap swap = new LootingSwap();
     /** The use key was let go for one tick so the hit lands past the shield; it goes back next tick. */
     private boolean shieldLowered;
@@ -138,7 +136,6 @@ public class ClickerModule extends Module {
         skippedBlockTicks = 0;
         attackCount = 0;
         resetChannels(mc);
-        applyBackground(mc);
     }
 
     @Override
@@ -150,29 +147,10 @@ public class ClickerModule extends Module {
         attackCount = count;
     }
 
-    /** Follows the "work in background" switch, also when it is flipped while the mod runs. */
-    private void applyBackground(Minecraft mc) {
-        if (!background.get()) {
-            restorePauseOnLostFocus(mc);
-        } else if (savedPauseOnLostFocus == null) {
-            // Vanilla opens the pause menu when the window loses focus, which would stop every AFK task.
-            savedPauseOnLostFocus = mc.options.pauseOnLostFocus;
-            mc.options.pauseOnLostFocus = false;
-        }
-    }
-
     @Override
     public void stop(Minecraft mc) {
         resetChannels(mc);
         swap.restore(mc, mc.player);
-        restorePauseOnLostFocus(mc);
-    }
-
-    public void restorePauseOnLostFocus(Minecraft mc) {
-        if (savedPauseOnLostFocus != null) {
-            mc.options.pauseOnLostFocus = savedPauseOnLostFocus;
-            savedPauseOnLostFocus = null;
-        }
     }
 
     private void resetChannels(Minecraft mc) {
@@ -187,7 +165,6 @@ public class ClickerModule extends Module {
     public void tick(Minecraft mc) {
         LocalPlayer player = mc.player;
         MultiClicker mod = MultiClicker.get();
-        applyBackground(mc);
         if (Screens.current(mc) != null || player.isDeadOrDying() || player.isSpectator()) {
             resetChannels(mc);
             if (swap.isActive()) {
